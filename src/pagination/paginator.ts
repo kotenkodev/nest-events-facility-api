@@ -1,5 +1,5 @@
 import { Expose } from 'class-transformer';
-import { SelectQueryBuilder } from 'typeorm';
+import { ObjectLiteral, SelectQueryBuilder } from 'typeorm';
 
 export interface PaginateOptions {
   limit: number;
@@ -24,7 +24,7 @@ export class PaginationResult<T> {
   data: T[];
 }
 
-export async function paginate<T>(
+export async function paginate<T extends ObjectLiteral>(
   qb: SelectQueryBuilder<T>,
   options: PaginateOptions = {
     limit: 10,
@@ -38,7 +38,7 @@ export async function paginate<T>(
     first: offset + 1,
     last: offset + data.length,
     limit: options.limit,
-    total: options.total ? await qb.getCount() : null,
+    total: options.total ? await qb.getCount() : undefined,
     data,
   });
 }

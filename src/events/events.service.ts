@@ -97,14 +97,14 @@ export class EventsService {
     paginateOptions: PaginateOptions,
   ): Promise<PaginatedEvents> {
     return await paginate(
-      await this.getEventsWithAttendeeCountFilteredQuery(filter),
+       this.getEventsWithAttendeeCountFilteredQuery(filter),
       paginateOptions,
     );
   }
 
   public async getEventWithAttendeeCount(
     id: number,
-  ): Promise<Event | undefined> {
+  ): Promise<Event | undefined | null> {
     const query = this.getEventsWithAttendeeCountQuery().andWhere(
       'e.id = :id',
       { id },
@@ -115,8 +115,8 @@ export class EventsService {
     return await query.getOne();
   }
 
-  public async findOne(id: number): Promise<Event | undefined> {
-    return await this.eventsRepository.findOne(id);
+  public async findOne(id: number): Promise<Event | undefined | null> {
+    return await this.eventsRepository.findOne({ where: { id } });
   }
 
   public async createEvent(input: CreateEventDto, user: User): Promise<Event> {

@@ -6,6 +6,9 @@ import { AuthModule } from './auth/auth.module';
 import ormConfig from './config/orm.config';
 import ormConfigProd from './config/orm.config.prod';
 import { EventsModule } from './events/events.module';
+import { GraphQLModule } from '@nestjs/graphql';
+import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
+import { AppService } from './app.service';
 
 @Module({
   imports: [
@@ -20,6 +23,12 @@ import { EventsModule } from './events/events.module';
     }),
     AuthModule,
     EventsModule,
+    GraphQLModule.forRoot<ApolloDriverConfig>({
+      driver: ApolloDriver,
+      autoSchemaFile: 'true',
+      debug: process.env.NODE_ENV !== 'production',
+      playground: process.env.NODE_ENV !== 'production',
+    }),
   ],
   controllers: [AppController],
   providers: [
@@ -27,6 +36,7 @@ import { EventsModule } from './events/events.module';
       provide: 'APP_NAME',
       useValue: 'Nest Events Backend!',
     },
+    AppService,
   ],
 })
 export class AppModule {}
