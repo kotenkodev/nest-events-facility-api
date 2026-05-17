@@ -97,7 +97,7 @@ export class EventsService {
     paginateOptions: PaginateOptions,
   ): Promise<PaginatedEvents> {
     return await paginate(
-       this.getEventsWithAttendeeCountFilteredQuery(filter),
+      this.getEventsWithAttendeeCountFilteredQuery(filter),
       paginateOptions,
     );
   }
