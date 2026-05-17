@@ -9,6 +9,7 @@ import { EventsModule } from './events/events.module';
 import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { AppService } from './app.service';
+import { SchoolModule } from './school/entities/school.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { AppService } from './app.service';
       isGlobal: true,
       load: [ormConfig],
       expandVariables: true,
+      envFilePath: `.env.${process.env.NODE_ENV}`,
     }),
     TypeOrmModule.forRootAsync({
       useFactory:
@@ -23,6 +25,7 @@ import { AppService } from './app.service';
     }),
     AuthModule,
     EventsModule,
+    SchoolModule,
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
       autoSchemaFile: 'true',

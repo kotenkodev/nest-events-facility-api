@@ -1,8 +1,8 @@
 import { Controller, Post } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Subject } from './subject.entity';
-import { Teacher } from './teacher.entity';
+import { Subject } from './entities/subject.entity';
+import { Teacher } from './entities/teacher.entity';
 
 @Controller('school')
 export class TrainingController {
@@ -15,27 +15,7 @@ export class TrainingController {
 
   @Post('/create')
   public async savingRelation() {
-    // const subject = new Subject();
-    // subject.name = 'Math';
-
     const subject = await this.subjectRepository.findOne({ where: { id: 3 } });
-
-    // const teacher1 = new Teacher();
-    // teacher1.name = 'John Doe';
-
-    // const teacher2 = new Teacher();
-    // teacher2.name = 'Harry Doe';
-
-    // subject.teachers = [teacher1, teacher2];
-    // await this.teacherRepository.save([teacher1, teacher2]);
-
-    // How to use One to One
-    // const user = new User();
-    // const profile = new Profile();
-
-    // user.profile = profile;
-    // user.profile = null;
-    // Save the user here
 
     const teacher1 = await this.teacherRepository.findOne({ where: { id: 5 } });
     const teacher2 = await this.teacherRepository.findOne({ where: { id: 6 } });

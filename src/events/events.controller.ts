@@ -50,59 +50,9 @@ export class EventsController {
     return events;
   }
 
-  // @Get('/practice')
-  // async practice() {
-  //   // return await this.repository.find({
-  //   //   select: ['id', 'when'],
-  //   //   where: [{
-  //   //     id: MoreThan(3),
-  //   //     when: MoreThan(new Date('2021-02-12T13:00:00'))
-  //   //   }, {
-  //   //     description: Like('%meet%')
-  //   //   }],
-  //   //   take: 2,
-  //   //   order: {
-  //   //     id: 'DESC'
-  //   //   }
-  //   // });
-  // }
-
-  // @Get('practice2')
-  // async practice2() {
-  //   // // return await this.repository.findOne(
-  //   // //   1,
-  //   // //   { relations: ['attendees'] }
-  //   // // );
-  //   // const event = await this.repository.findOne(
-  //   //   1,
-  //   //   { relations: ['attendees'] }
-  //   // );
-  //   // // const event = new Event();
-  //   // // event.id = 1;
-
-  //   // const attendee = new Attendee();
-  //   // attendee.name = 'Using cascade';
-  //   // // attendee.event = event;
-
-  //   // event.attendees.push(attendee);
-  //   // // event.attendees = [];
-
-  //   // // await this.attendeeRepository.save(attendee);
-  //   // await this.repository.save(event);
-
-  //   // return event;
-
-  //   // return await this.repository.createQueryBuilder('e')
-  //   //   .select(['e.id', 'e.name'])
-  //   //   .orderBy('e.id', 'ASC')
-  //   //   .take(3)
-  //   //   .getMany();
-  // }
-
   @Get(':id')
   @UseInterceptors(ClassSerializerInterceptor)
   async findOne(@Param('id', ParseIntPipe) id: number) {
-    // console.log(typeof id);
     const event = await this.eventsService.getEventWithAttendeeCount(id);
 
     if (!event) {
@@ -112,9 +62,6 @@ export class EventsController {
     return event;
   }
 
-  // You can also use the @UsePipes decorator to enable pipes.
-  // It can be done per method, or for every method when you
-  // add it at the controller level.
   @Post()
   @UseGuards(AuthGuardJwt)
   @UseInterceptors(ClassSerializerInterceptor)
@@ -122,8 +69,6 @@ export class EventsController {
     return await this.eventsService.createEvent(input, user);
   }
 
-  // Create new ValidationPipe to specify validation group inside @Body
-  // new ValidationPipe({ groups: ['update'] })
   @Patch(':id')
   @UseGuards(AuthGuardJwt)
   @UseInterceptors(ClassSerializerInterceptor)

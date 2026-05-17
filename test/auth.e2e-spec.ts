@@ -57,7 +57,6 @@ describe('Auth (e2e)', () => {
         expect(response.body.token.length).toBeDefined();
         expect(response.body.token.length).toBeGreaterThanOrEqual(100);
 
-        // Check if token is valid for use
         request(app.getHttpServer())
           .get('/auth/profile')
           .set('Authorization', `Bearer ${response.body.token}`)
