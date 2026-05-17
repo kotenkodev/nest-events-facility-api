@@ -1,6 +1,6 @@
 import { Expose } from "class-transformer";
-import { User } from "src/auth/user.entity";
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
+import { User } from "./../auth/user.entity";
 import { Event } from './event.entity';
 
 export enum AttendeeAnswerEnum {
@@ -15,12 +15,9 @@ export class Attendee {
   @Expose()
   id: number;
 
-  @Column()
-  @Expose()
-  name: string;
-
   @ManyToOne(() => Event, (event) => event.attendees, {
-    nullable: true
+    nullable: true,
+    onDelete: 'CASCADE'
   })
   @JoinColumn()
   event: Event;
@@ -36,6 +33,7 @@ export class Attendee {
   answer: AttendeeAnswerEnum;
 
   @ManyToOne(() => User, (user) => user.attended)
+  @Expose()
   user: User;
 
   @Column()
