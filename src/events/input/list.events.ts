@@ -8,5 +8,5 @@ export enum WhenEventFilter {
   Today,
   Tommorow,
   ThisWeek,
-  NextWeek
+  NextWeek,
 }
