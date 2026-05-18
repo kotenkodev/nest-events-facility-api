@@ -7,6 +7,8 @@ import { JwtStrategy } from './jwt.strategy';
 import { LocalStrategy } from './local.strategy';
 import { User } from './user.entity';
 import { UsersController } from './users.controller';
+import { AuthResolver } from './resolvers/auth.resolver';
+import { UserResolver } from './resolvers/user.resolver';
 
 @Module({
   imports: [
@@ -20,7 +22,13 @@ import { UsersController } from './users.controller';
       }),
     }),
   ],
-  providers: [LocalStrategy, JwtStrategy, AuthService],
+  providers: [
+    LocalStrategy,
+    JwtStrategy,
+    AuthService,
+    AuthResolver,
+    UserResolver,
+  ],
   controllers: [AuthController, UsersController],
 })
 export class AuthModule {}
