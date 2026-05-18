@@ -9,6 +9,8 @@ import { User } from './user.entity';
 import { UsersController } from './users.controller';
 import { AuthResolver } from './resolvers/auth.resolver';
 import { UserResolver } from './resolvers/user.resolver';
+import { UserService } from './uesr.service';
+import { UserDoesNotExistConstraint } from './validation/user-does-not-exist.constraint';
 
 @Module({
   imports: [
@@ -28,6 +30,8 @@ import { UserResolver } from './resolvers/user.resolver';
     AuthService,
     AuthResolver,
     UserResolver,
+    UserService,
+    UserDoesNotExistConstraint,
   ],
   controllers: [AuthController, UsersController],
 })
