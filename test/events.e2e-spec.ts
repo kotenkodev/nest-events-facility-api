@@ -1,10 +1,11 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import * as request from 'supertest';
+import request from 'supertest';
 import { Connection } from 'typeorm';
 import { AppModule } from './../src/app.module';
 import { User } from './../src/auth/user.entity';
 import {
+  clearDatabase,
   loadFixtures as loadFixturesBase,
   tokenForUser as tokenForUserBase,
 } from './utils';
@@ -35,6 +36,7 @@ describe('Events (e2e)', () => {
     await app.init();
 
     connection = app.get(Connection);
+    await clearDatabase(connection);
   });
 
   afterEach(async () => {

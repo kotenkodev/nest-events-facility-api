@@ -2,10 +2,13 @@ import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as paginator from './../pagination/paginator';
-import { Event } from './event.entity';
+import { Event, PaginatedEvents } from './event.entity';
 import { EventsService } from './events.service';
 
-jest.mock('./../pagination/paginator');
+jest.mock('./../pagination/paginator', () => ({
+  ...jest.requireActual('./../pagination/paginator'),
+  paginate: jest.fn(),
+}));
 
 describe('EventsService', () => {
   let service: EventsService;
@@ -128,10 +131,14 @@ describe('EventsService', () => {
       expect(whereSpy).toBeCalledWith('a.userId = :userId', { userId: 500 });
 
       expect(mockedPaginate).toBeCalledTimes(1);
-      expect(mockedPaginate).toBeCalledWith(selectQb, {
-        currentPage: 1,
-        limit: 1,
-      });
+      expect(mockedPaginate).toBeCalledWith(
+        selectQb,
+        PaginatedEvents,
+        {
+          limit: 1,
+          currentPage: 1,
+        },
+      );
     });
   });
 });

@@ -15,6 +15,19 @@ export const tokenForUser = (
   return app.get(AuthService).getTokenForUser(user as User);
 };
 
+export const clearDatabase = async (connection: Connection) => {
+  const queryRunner = connection.driver.createQueryRunner('master');
+  const entities = connection.entityMetadatas;
+
+  await queryRunner.query('SET FOREIGN_KEY_CHECKS = 0');
+
+  for (const entity of entities) {
+    await queryRunner.query(`TRUNCATE TABLE \`${entity.tableName}\``);
+  }
+
+  await queryRunner.query('SET FOREIGN_KEY_CHECKS = 1');
+};
+
 export const loadFixtures = async (
   connection: Connection,
   sqlFileName: string,
