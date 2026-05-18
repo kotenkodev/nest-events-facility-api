@@ -2,11 +2,91 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type User {
+  id: Int!
+  username: String!
+  email: String!
+  firstName: String!
+  lastName: String!
+}
+
+type TokenOutput {
+  token: String!
+}
+
+type Course {
+  id: Int
+  subject: Subject
+  teacher: Teacher
+}
+
+type EntityWithId {
+  id: Int!
+}
+
 type Teacher {
   id: Float
-  name: String
+  name: String!
+  gender: Gender!
+  subjects: [Subject!]!
+  courses: [Course!]!
+}
+
+enum Gender {
+  Male
+  Female
+  Other
+}
+
+type PaginatedTeachers {
+  first: Float
+  last: Float
+  limit: Float
+  total: Float
+  data: [Teacher!]
+}
+
+type Subject {
+  id: Float!
+  name: String!
+  courses: [Course!]
+  teachers: [Teacher!]!
 }
 
 type Query {
-  teachers: [Teacher!]!
+  me: User
+  teachers: PaginatedTeachers!
+  teacher(id: Int!): Teacher!
+}
+
+type Mutation {
+  login(input: LoginInput!): TokenOutput!
+  userAdd(input: UserAddInput!): User!
+  teacherAdd(input: TeacherAddInput!): Teacher!
+  teacherEdit(id: Int!, input: TeacherEditInput!): Teacher!
+  teacherDelete(id: Int!): EntityWithId!
+}
+
+input LoginInput {
+  username: String!
+  password: String!
+}
+
+input UserAddInput {
+  username: String!
+  password: String!
+  retypedPassword: String!
+  firstName: String!
+  lastName: String!
+  email: String!
+}
+
+input TeacherAddInput {
+  name: String!
+  gender: Gender!
+}
+
+input TeacherEditInput {
+  name: String
+  gender: Gender
 }
