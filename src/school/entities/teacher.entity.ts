@@ -2,13 +2,14 @@ import {
   Column,
   Entity,
   ManyToMany,
-  OneToMany,
   PrimaryGeneratedColumn,
+  OneToMany,
 } from 'typeorm';
-import { Field, ObjectType } from '@nestjs/graphql';
 import { Subject } from './subject.entity';
-import { Gender } from '../school.types';
+import { ObjectType, Field } from '@nestjs/graphql';
 import { Course } from './course.entity';
+import { Paginated } from '../../pagination/paginator';
+import { Gender } from '../school.types';
 
 @Entity()
 @ObjectType()
@@ -25,15 +26,22 @@ export class Teacher {
   @Field()
   name: string;
 
-  @Column({ type: 'enum', enum: Gender, default: Gender.Other })
+  @Column({
+    type: 'enum',
+    enum: Gender,
+    default: Gender.Other,
+  })
   @Field(() => Gender)
   gender: Gender;
 
   @ManyToMany(() => Subject, (subject) => subject.teachers)
-  @Field(() => [Subject], { nullable: true })
+  @Field(() => [Subject])
   subjects: Promise<Subject[]>;
 
   @OneToMany(() => Course, (course) => course.teacher)
   @Field(() => [Course])
   courses: Promise<Course[]>;
 }
+
+@ObjectType()
+export class PaginatedTeachers extends Paginated<Teacher>(Teacher) {}

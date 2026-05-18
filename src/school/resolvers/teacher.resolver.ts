@@ -7,14 +7,15 @@ import {
   ResolveField,
   Resolver,
 } from '@nestjs/graphql';
-import { Teacher } from '../entities/teacher.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { TeacherAddInput } from '../input/teacher-add.input';
 import { Logger, UseGuards } from '@nestjs/common';
 import { TeacherEditInput } from '../input/teacher-edit.input';
 import { EntityWithId } from '../school.types';
-import { AuthGuardJwtGql } from 'src/auth/auth-guard-jwt.gql';
+import { AuthGuardJwtGql } from '../../auth/auth-guard-jwt.gql';
+import { PaginatedTeachers, Teacher } from '../entities/teacher.entity';
+import { paginate } from '../../pagination/paginator';
 
 @Resolver(() => Teacher)
 export class TeacherResolver {
@@ -22,19 +23,22 @@ export class TeacherResolver {
 
   constructor(
     @InjectRepository(Teacher)
-    private readonly teacherRepository: Repository<Teacher>,
+    private readonly teachersRepository: Repository<Teacher>,
   ) {}
 
-  @Query(() => [Teacher])
-  public async teachers(): Promise<Teacher[]> {
-    return await this.teacherRepository.find({});
+  @Query(() => PaginatedTeachers)
+  public async teachers(): Promise<PaginatedTeachers> {
+    return paginate<Teacher, PaginatedTeachers>(
+      this.teachersRepository.createQueryBuilder(),
+      PaginatedTeachers,
+    );
   }
 
   @Query(() => Teacher)
   public async teacher(
     @Args('id', { type: () => Int }) id: number,
   ): Promise<Teacher> {
-    return await this.teacherRepository.findOneOrFail({
+    return await this.teachersRepository.findOneOrFail({
       where: { id },
     });
   }
@@ -44,7 +48,7 @@ export class TeacherResolver {
   public async add(
     @Args('input', { type: () => TeacherAddInput }) input: TeacherAddInput,
   ): Promise<Teacher> {
-    return await this.teacherRepository.save(new Teacher(input));
+    return await this.teachersRepository.save(new Teacher(input));
   }
 
   @Mutation(() => Teacher, { name: 'teacherEdit' })
@@ -52,21 +56,21 @@ export class TeacherResolver {
     @Args('id', { type: () => Int }) id: number,
     @Args('input', { type: () => TeacherEditInput }) input: TeacherEditInput,
   ): Promise<Teacher> {
-    const teacher = await this.teacherRepository.findOneOrFail({
+    const teacher = await this.teachersRepository.findOneOrFail({
       where: { id },
     });
     Object.assign(teacher, input);
-    return await this.teacherRepository.save(teacher);
+    return await this.teachersRepository.save(teacher);
   }
 
   @Mutation(() => EntityWithId, { name: 'teacherDelete' })
   public async delete(
     @Args('id', { type: () => Int }) id: number,
   ): Promise<EntityWithId> {
-    const teacher = await this.teacherRepository.findOneOrFail({
+    const teacher = await this.teachersRepository.findOneOrFail({
       where: { id },
     });
-    await this.teacherRepository.remove(teacher);
+    await this.teachersRepository.remove(teacher);
     return new EntityWithId(id);
   }
 
