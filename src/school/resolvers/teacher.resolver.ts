@@ -1,11 +1,25 @@
-import { Args, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
+import {
+  Args,
+  Int,
+  Mutation,
+  Parent,
+  Query,
+  ResolveField,
+  Resolver,
+} from '@nestjs/graphql';
 import { Teacher } from '../entities/teacher.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { TeacherAddInput } from '../input/teacher-add.input';
+import { Logger, UseGuards } from '@nestjs/common';
+import { TeacherEditInput } from '../input/teacher-edit.input';
+import { EntityWithId } from '../school.types';
+import { AuthGuardJwtGql } from 'src/auth/auth-guard-jwt.gql';
 
 @Resolver(() => Teacher)
 export class TeacherResolver {
+  private readonly logger = new Logger(TeacherResolver.name);
+
   constructor(
     @InjectRepository(Teacher)
     private readonly teacherRepository: Repository<Teacher>,
@@ -13,9 +27,7 @@ export class TeacherResolver {
 
   @Query(() => [Teacher])
   public async teachers(): Promise<Teacher[]> {
-    return await this.teacherRepository.find({
-      relations: ['subjects'],
-    });
+    return await this.teacherRepository.find({});
   }
 
   @Query(() => Teacher)
@@ -24,14 +36,43 @@ export class TeacherResolver {
   ): Promise<Teacher> {
     return await this.teacherRepository.findOneOrFail({
       where: { id },
-      relations: ['subjects'],
     });
   }
 
   @Mutation(() => Teacher, { name: 'teacherAdd' })
+  @UseGuards(AuthGuardJwtGql)
   public async add(
     @Args('input', { type: () => TeacherAddInput }) input: TeacherAddInput,
   ): Promise<Teacher> {
-    return await this.teacherRepository.save(input);
+    return await this.teacherRepository.save(new Teacher(input));
+  }
+
+  @Mutation(() => Teacher, { name: 'teacherEdit' })
+  public async edit(
+    @Args('id', { type: () => Int }) id: number,
+    @Args('input', { type: () => TeacherEditInput }) input: TeacherEditInput,
+  ): Promise<Teacher> {
+    const teacher = await this.teacherRepository.findOneOrFail({
+      where: { id },
+    });
+    Object.assign(teacher, input);
+    return await this.teacherRepository.save(teacher);
+  }
+
+  @Mutation(() => EntityWithId, { name: 'teacherDelete' })
+  public async delete(
+    @Args('id', { type: () => Int }) id: number,
+  ): Promise<EntityWithId> {
+    const teacher = await this.teacherRepository.findOneOrFail({
+      where: { id },
+    });
+    await this.teacherRepository.remove(teacher);
+    return new EntityWithId(id);
+  }
+
+  @ResolveField('subjects')
+  public async subjects(@Parent() teacher: Teacher) {
+    this.logger.debug(`Resolving subjects for teacher with id ${teacher.id}`);
+    return await teacher.subjects;
   }
 }
